@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a12">
+<title>💰 บัญชีครอบครัว</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a12;
+  --bg-card: #111120;
+  --bg-el: #181828;
+  --bg-in: #1c1c2e;
+  --border: #252538;
+  --border-b: #363650;
+  --txt: #eeeef5;
+  --txt2: #8888aa;
+  --txt3: #44445a;
+  --inc: #26d9a0;
+  --inc-bg: rgba(38,217,160,.1);
+  --inc-br: rgba(38,217,160,.3);
+  --exp: #f0628a;
+  --exp-bg: rgba(240,98,138,.1);
+  --exp-br: rgba(240,98,138,.3);
+  --acc: #6c63f5;
+  --acc2: #8b83ff;
+  --acc-bg: rgba(108,99,245,.15);
+  --warn: #ffaa4d;
+  --r-sm: 10px; --r-md: 16px; --r-lg: 22px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;max-width:480px;margin:0 auto;padding-bottom:84px}
+
+/* HEADER */
+.hdr{background:var(--bg-card);border-bottom:1px solid var(--border);padding:14px 18px 10px;position:sticky;top:0;z-index:100}
+.hdr-top{display:flex;align-items:center;justify-content:space-between}
+.hdr h1{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.sync-badge{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:3px 8px;border-radius:99px;border:1px solid var(--border-b);color:var(--txt2)}
+.sync-badge.ok{color:var(--inc);border-color:var(--inc-br);background:var(--inc-bg)}
+.sync-badge.err{color:var(--exp);border-color:var(--exp-br);background:var(--exp-bg)}
+.sync-badge.loading{color:var(--warn)}
+.hdr-date{font-size:11px;color:var(--txt3);font-family:'IBM Plex Mono',monospace;margin-top:3px}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--bg-card);border-top:1px solid var(--border);display:flex;z-index:200}
+.nbtn{flex:1;padding:9px 4px 13px;border:none;background:none;color:var(--txt3);font-family:'Sarabun',sans-serif;font-size:11px;cursor:pointer;transition:color .2s}
+.nbtn .ni{font-size:21px;display:block;margin-bottom:2px}
+.nbtn.active{color:var(--acc2)}
+
+/* PAGES */
+.page{display:none;padding:14px}
+.page.active{display:block}
+
+/* BALANCE */
+.bal-card{background:linear-gradient(135deg,#161630,#111125);border:1px solid var(--border-b);border-radius:var(--r-lg);padding:22px 18px;margin-bottom:14px;text-align:center;position:relative;overflow:hidden}
+.bal-card::after{content:'';position:absolute;bottom:-30px;right:-30px;width:100px;height:100px;background:var(--acc);opacity:.04;border-radius:50%}
+.bal-lbl{font-size:11px;color:var(--txt3);font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.bal-amt{font-family:'IBM Plex Mono',monospace;font-size:34px;font-weight:600;letter-spacing:-1px}
+.bal-amt.pos{color:var(--inc)} .bal-amt.neg{color:var(--exp)} .bal-amt.zer{color:var(--txt2)}
+
+.mini-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.mini{border-radius:var(--r-md);padding:13px 15px;border:1px solid}
+.mini.inc{background:var(--inc-bg);border-color:var(--inc-br)}
+.mini.exp{background:var(--exp-bg);border-color:var(--exp-br)}
+.mini-lbl{font-size:11px;color:var(--txt2);margin-bottom:5px;font-weight:500}
+.mini-amt{font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:600}
+.mini.inc .mini-amt{color:var(--inc)} .mini.exp .mini-amt{color:var(--exp)}
+
+/* MONTH NAV */
+.mnav{display:flex;align-items:center;justify-content:space-between;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-md);padding:9px 12px;margin-bottom:12px}
+.mnav-btn{background:none;border:none;color:var(--txt2);font-size:20px;cursor:pointer;padding:3px 8px;border-radius:8px}
+.mnav-lbl{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600}
+
+/* CHART */
+.chart-sec{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;margin-bottom:14px}
+.sec-title{font-size:12px;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px}
+.chart-wrap{display:flex;align-items:center;gap:14px}
+.chart-legend{flex:1}
+.leg-item{display:flex;align-items:center;gap:7px;margin-bottom:7px;font-size:12px;color:var(--txt2)}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.leg-pct{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--txt);font-weight:600}
+.no-data{text-align:center;color:var(--txt3);font-size:13px;padding:16px 0}
+
+/* FORM */
+.fcard{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);padding:18px;margin-bottom:14px}
+.type-tog{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tbtn{padding:11px;border-radius:var(--r-sm);border:2px solid var(--border);background:none;color:var(--txt2);font-family:'Sarabun',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+.tbtn.inc.active{background:var(--inc-bg);border-color:var(--inc);color:var(--inc)}
+.tbtn.exp.active{background:var(--exp-bg);border-color:var(--exp);color:var(--exp)}
+.flbl{display:block;font-size:11px;font-weight:700;color:var(--txt2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.fgrp{margin-bottom:13px}
+.finp{width:100%;background:var(--bg-in);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--txt);font-family:'Sarabun',sans-serif;font-size:16px;padding:12px 13px;outline:none;transition:border-color .2s;-webkit-appearance:none}
+.finp:focus{border-color:var(--acc)}
+.finp::placeholder{color:var(--txt3)}
+.amt-wrap{position:relative}
+.amt-pre{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--txt2);font-size:16px;font-weight:600;pointer-events:none}
+.amt-wrap .finp{padding-left:32px;font-family:'IBM Plex Mono',monospace;font-size:21px;font-weight:600}
+.cats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.cat-btn{padding:9px 5px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--bg-in);color:var(--txt2);font-family:'Sarabun',sans-serif;font-size:11px;cursor:pointer;text-align:center;transition:all .15s}
+.cat-btn .ci{display:block;font-size:19px;margin-bottom:2px}
+.cat-btn.sel{border-color:var(--acc);background:var(--acc-bg);color:var(--txt)}
+.sub-btn{width:100%;padding:15px;border-radius:var(--r-md);border:none;background:linear-gradient(135deg,var(--acc),#4a42d0);color:#fff;font-family:'Sarabun',sans-serif;font-size:16px;font-weight:700;cursor:pointer;margin-top:4px;transition:opacity .2s,transform .1s}
+.sub-btn:active{transform:scale(.98);opacity:.9}
+.sub-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* HISTORY */
+.filter-row{display:flex;gap:7px;margin-bottom:12px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
+.filter-row::-webkit-scrollbar{display:none}
+.fchip{flex-shrink:0;padding:6px 13px;border-radius:99px;border:1px solid var(--border);background:none;color:var(--txt2);font-family:'Sarabun',sans-serif;font-size:12px;cursor:pointer;transition:all .15s}
+.fchip.active{background:var(--acc-bg);border-color:var(--acc);color:var(--acc2);font-weight:600}
+.tx-list{display:flex;flex-direction:column;gap:8px}
+.tx{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-md);padding:13px 14px;display:flex;align-items:center;gap:11px;position:relative;overflow:hidden;animation:si .22s ease}
+@keyframes si{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.tx::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.tx.inc::before{background:var(--inc)} .tx.exp::before{background:var(--exp)}
+.tx-ico{width:40px;height:40px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.tx.inc .tx-ico{background:var(--inc-bg)} .tx.exp .tx-ico{background:var(--exp-bg)}
+.tx-info{flex:1;min-width:0}
+.tx-desc{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-meta{font-size:10px;color:var(--txt3);margin-top:2px;display:flex;gap:5px}
+.tx-badge{background:var(--bg-el);border-radius:4px;padding:1px 5px}
+.tx-amt{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;flex-shrink:0}
+.tx.inc .tx-amt{color:var(--inc)} .tx.exp .tx-amt{color:var(--exp)}
+.tx-del{background:none;border:none;color:var(--txt3);font-size:15px;cursor:pointer;padding:4px;flex-shrink:0;transition:color .2s}
+.tx-del:active{color:var(--exp)}
+.empty{text-align:center;padding:44px 20px;color:var(--txt3)}
+.empty .ei{font-size:44px;display:block;margin-bottom:10px}
+
+/* CATEGORIES PAGE */
+.cat-section{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;margin-bottom:14px}
+.cat-section-title{font-size:12px;font-weight:700;color:var(--txt2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.cat-list{display:flex;flex-direction:column;gap:7px}
+.cat-item{display:flex;align-items:center;gap:10px;background:var(--bg-in);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px}
+.cat-item-ico{font-size:20px;flex-shrink:0}
+.cat-item-name{flex:1;font-size:14px;font-weight:500}
+.cat-del{background:none;border:none;color:var(--txt3);font-size:14px;cursor:pointer;padding:3px;transition:color .2s}
+.cat-del:active{color:var(--exp)}
+
+/* ADD CATEGORY FORM */
+.add-cat-form{background:var(--bg-el);border:1px solid var(--border);border-radius:var(--r-md);padding:14px;margin-top:10px}
+.add-cat-row{display:flex;gap:8px;margin-bottom:10px}
+.ico-input{width:60px;font-size:22px;text-align:center;background:var(--bg-in);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--txt);font-family:'Sarabun',sans-serif;padding:9px 4px;outline:none}
+.ico-input:focus{border-color:var(--acc)}
+.emoji-picker{display:none;flex-wrap:wrap;gap:4px;background:var(--bg-el);border:1px solid var(--border-b);border-radius:var(--r-md);padding:10px;margin-bottom:10px;max-height:180px;overflow-y:auto}
+.emoji-picker.open{display:flex}
+.epick-btn{font-size:22px;padding:4px;border:none;background:none;cursor:pointer;border-radius:6px;line-height:1;transition:background .15s}
+.epick-btn:hover,.epick-btn:active{background:var(--border-b)}
+.selected-ico-btn{font-size:22px;width:44px;height:44px;border:1px solid var(--border-b);background:var(--bg-in);border-radius:var(--r-sm);cursor:pointer;transition:border-color .2s;flex-shrink:0}
+.selected-ico-btn:active{border-color:var(--acc)}
+.name-input{flex:1;background:var(--bg-in);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--txt);font-family:'Sarabun',sans-serif;font-size:15px;padding:9px 12px;outline:none}
+.name-input:focus{border-color:var(--acc)}
+.name-input::placeholder{color:var(--txt3)}
+.emoji-picker{display:none;flex-wrap:wrap;gap:4px;background:var(--bg-el);border:1px solid var(--border-b);border-radius:var(--r-md);padding:10px;margin-bottom:10px;max-height:190px;overflow-y:auto}
+.emoji-picker.open{display:flex}
+.epick-btn{font-size:22px;padding:5px;border:none;background:none;cursor:pointer;border-radius:6px;line-height:1;transition:background .15s}
+.epick-btn:hover,.epick-btn:active{background:var(--border-b)}
+.selected-ico-btn{font-size:22px;width:44px;height:44px;border:1px solid var(--border-b);background:var(--bg-in);border-radius:var(--r-sm);cursor:pointer;flex-shrink:0}
+.ico-text-input{width:44px;font-size:16px;text-align:center;background:var(--bg-in);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--txt);font-family:'Sarabun',sans-serif;padding:5px 2px;outline:none;height:32px}
+.ico-text-input:focus{border-color:var(--acc)}
+.ico-text-input::placeholder{color:var(--txt3);font-size:13px}
+.add-cat-type{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.act-btn{padding:9px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--txt2);font-family:'Sarabun',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.act-btn.inc.sel{background:var(--inc-bg);border-color:var(--inc);color:var(--inc)}
+.act-btn.exp.sel{background:var(--exp-bg);border-color:var(--exp);color:var(--exp)}
+.add-cat-btn{width:100%;padding:11px;border-radius:var(--r-sm);border:none;background:var(--acc-bg);border:1px solid var(--acc);color:var(--acc2);font-family:'Sarabun',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:opacity .2s}
+.add-cat-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* TOAST */
+.toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--bg-el);border:1px solid var(--border-b);border-radius:99px;padding:9px 18px;font-size:13px;font-weight:600;color:var(--txt);z-index:999;opacity:0;pointer-events:none;transition:all .28s;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* LOADING OVERLAY */
+.loading-wrap{display:flex;align-items:center;justify-content:center;padding:40px 20px;flex-direction:column;gap:12px;color:var(--txt2)}
+.spinner{width:28px;height:28px;border:2px solid var(--border-b);border-top-color:var(--acc);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+select.finp option{background:#1c1c2e}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-top">
+    <h1>💰 บัญชีครอบครัว</h1>
+    <span class="sync-badge loading" id="syncBadge">⟳ กำลังโหลด</span>
+  </div>
+  <div class="hdr-date" id="hdrDate"></div>
+</header>
+
+<!-- PAGE: SUMMARY -->
+<div id="page-summary" class="page active">
+  <div class="bal-card">
+    <div class="bal-lbl">ยอดคงเหลือเดือนนี้</div>
+    <div class="bal-amt zer" id="balAmt">฿0.00</div>
+  </div>
+  <div class="mini-row">
+    <div class="mini inc"><div class="mini-lbl">📈 รายรับ</div><div class="mini-amt" id="totInc">฿0</div></div>
+    <div class="mini exp"><div class="mini-lbl">📉 รายจ่าย</div><div class="mini-amt" id="totExp">฿0</div></div>
+  </div>
+  <div class="mnav">
+    <button class="mnav-btn" onclick="chMonth(-1)">‹</button>
+    <span class="mnav-lbl" id="sumMonLbl"></span>
+    <button class="mnav-btn" onclick="chMonth(1)">›</button>
+  </div>
+  <div class="chart-sec">
+    <div class="sec-title">🥧 รายจ่ายตามหมวดหมู่</div>
+    <div id="chartWrap"><div class="no-data">ยังไม่มีข้อมูลรายจ่าย</div></div>
+  </div>
+</div>
+
+<!-- PAGE: ADD -->
+<div id="page-add" class="page">
+  <div class="fcard">
+    <div class="type-tog">
+      <button class="tbtn inc active" id="btnInc" onclick="setType('income')">📈 รายรับ</button>
+      <button class="tbtn exp" id="btnExp" onclick="setType('expense')">📉 รายจ่าย</button>
+    </div>
+    <div class="fgrp">
+      <label class="flbl">จำนวนเงิน (บาท)</label>
+      <div class="amt-wrap"><span class="amt-pre">฿</span>
+        <input class="finp" type="number" id="inpAmt" placeholder="0.00" inputmode="decimal" step="0.01" min="0">
+      </div>
+    </div>
+    <div class="fgrp">
+      <label class="flbl">รายละเอียด</label>
+      <input class="finp" type="text" id="inpDesc" placeholder="เช่น ค่าข้าวกลางวัน...">
+    </div>
+    <div class="fgrp">
+      <label class="flbl">หมวดหมู่</label>
+      <div class="cats-grid" id="catsGrid"><div class="no-data">กำลังโหลด...</div></div>
+    </div>
+    <div class="fgrp">
+      <label class="flbl">วันที่</label>
+      <input class="finp" type="date" id="inpDate">
+    </div>
+    <button class="sub-btn" id="submitBtn" onclick="addTx()">✨ บันทึกรายการ</button>
+  </div>
+</div>
+
+<!-- PAGE: HISTORY -->
+<div id="page-history" class="page">
+  <div class="mnav">
+    <button class="mnav-btn" onclick="chMonth(-1)">‹</button>
+    <span class="mnav-lbl" id="histMonLbl"></span>
+    <button class="mnav-btn" onclick="chMonth(1)">›</button>
+  </div>
+  <div class="filter-row" id="filterRow"></div>
+  <div class="tx-list" id="txList"></div>
+</div>
+
+<!-- PAGE: CATEGORIES -->
+<div id="page-cats" class="page">
+  <div class="cat-section">
+    <div class="cat-section-title">📈 หมวดหมู่รายรับ</div>
+    <div class="cat-list" id="incCatList"></div>
+  </div>
+  <div class="cat-section">
+    <div class="cat-section-title">📉 หมวดหมู่รายจ่าย</div>
+    <div class="cat-list" id="expCatList"></div>
+  </div>
+  <div class="cat-section">
+    <div class="cat-section-title">➕ เพิ่มหมวดหมู่ใหม่</div>
+    <div class="add-cat-form">
+      <div class="add-cat-type">
+        <button class="act-btn inc sel" id="newCatInc" onclick="setNewCatType('income')">📈 รายรับ</button>
+        <button class="act-btn exp" id="newCatExp" onclick="setNewCatType('expense')">📉 รายจ่าย</button>
+      </div>
+      <div class="add-cat-row">
+        <div style="display:flex;flex-direction:column;gap:5px;flex-shrink:0">
+          <button class="selected-ico-btn" id="selIcoBtn" onclick="togglePicker()" title="กดเพื่อเลือก emoji">🏷️</button>
+          <input class="ico-text-input" type="text" id="newCatIcoText" maxlength="2" placeholder="✏️" oninput="onIcoType(this.value)">
+        </div>
+        <input class="name-input" type="text" id="newCatName" placeholder="ชื่อหมวดหมู่...">
+      </div>
+      <div class="emoji-picker" id="emojiPicker"></div>
+      <button class="add-cat-btn" id="addCatBtn" onclick="addCat()">+ เพิ่มหมวดหมู่</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <button class="nbtn active" id="nav-summary" onclick="showPage('summary')"><span class="ni">📊</span>สรุป</button>
+  <button class="nbtn" id="nav-add" onclick="showPage('add')"><span class="ni">➕</span>เพิ่ม</button>
+  <button class="nbtn" id="nav-history" onclick="showPage('history')"><span class="ni">📋</span>ประวัติ</button>
+  <button class="nbtn" id="nav-cats" onclick="showPage('cats')"><span class="ni">🏷️</span>หมวดหมู่</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbwHq3ZC3q6zcG6_kottnzSB5d3v6CJ-O0MlDjykxtOQxbKLV0o79DvANqULPBt7hebQAA/exec';
+const PIE_COLORS = ['#6c63f5','#f0628a','#26d9a0','#ffaa4d','#60b4fa','#a78bfa','#fb923c','#34d399','#f472b6','#38bdf8'];
+const TH_MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const TH_DAY = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+
+let txs = [], cats = [], curType = 'income', selCat = '', curMon = new Date().getMonth(), curYear = new Date().getFullYear(), histFilter = 'all', newCatType = 'income';
+
+// ── API ──────────────────────────────────────────────
+async function api(action, data) {
+  const url = API + '?action=' + action + (data ? '' : '');
+  try {
+    let res;
+    if (data) {
+      res = await fetch(url, { method:'POST', body: JSON.stringify(data) });
+    } else {
+      res = await fetch(url);
+    }
+    return await res.json();
+  } catch(e) { return { error: e.toString() }; }
+}
+async function apiGet(action, params='') {
+  try {
+    const res = await fetch(API + '?action=' + action + params);
+    return await res.json();
+  } catch(e) { return { error: e.toString() }; }
+}
+
+// ── INIT ─────────────────────────────────────────────
+async function init() {
+  initEmojiPicker();
+  const now = new Date();
+  document.getElementById('hdrDate').textContent = `วัน${TH_DAY[now.getDay()]} ${now.getDate()} ${TH_MON[now.getMonth()]} ${now.getFullYear()+543}`;
+  document.getElementById('inpDate').value = toDateStr(now);
+  setMonLabels();
+  setSyncBadge('loading','⟳ กำลังโหลด');
+  await loadAll();
+}
+
+async function loadAll() {
+  const [txRes, catRes] = await Promise.all([apiGet('getAll'), apiGet('getCategories')]);
+  if (txRes.error || catRes.error) {
+    setSyncBadge('err','✗ เชื่อมไม่ได้');
+    showToast('⚠️ เชื่อม Google Sheet ไม่ได้');
+    return;
+  }
+  txs = txRes.transactions || [];
+  cats = catRes.categories || [];
+  setSyncBadge('ok','✓ ซิงค์แล้ว');
+  renderAll();
+}
+
+// ── HELPERS ──────────────────────────────────────────
+function fmt(n){ return '฿'+Math.abs(n).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtS(n){ if(n>=1e6) return '฿'+(n/1e6).toFixed(1)+'M'; if(n>=1e3) return '฿'+(n/1e3).toFixed(1)+'K'; return '฿'+n.toLocaleString('th-TH'); }
+function toDateStr(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function monLbl(m,y){ return `${TH_MON[m]} ${y+543}`; }
+function setMonLabels(){ const l=monLbl(curMon,curYear); document.getElementById('sumMonLbl').textContent=l; document.getElementById('histMonLbl').textContent=l; }
+function setSyncBadge(cls,txt){ const b=document.getElementById('syncBadge'); b.className='sync-badge '+cls; b.textContent=txt; }
+function getCat(id){ return cats.find(c=>c.id===id)||{icon:'💰',label:id}; }
+function filtByMon(){ return txs.filter(t=>{ const d=new Date(t.date); return d.getMonth()===curMon&&d.getFullYear()===curYear; }); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2300); }
+
+// ── NAVIGATION ────────────────────────────────────────
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nbtn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+  if(name==='summary') renderSummary();
+  if(name==='history') renderHistory();
+  if(name==='add') renderCats();
+  if(name==='cats') renderCatPage();
+}
+
+function chMonth(d){
+  curMon+=d;
+  if(curMon>11){curMon=0;curYear++;}
+  if(curMon<0){curMon=11;curYear--;}
+  setMonLabels();
+  if(document.getElementById('page-summary').classList.contains('active')) renderSummary();
+  if(document.getElementById('page-history').classList.contains('active')) renderHistory();
+}
+
+function renderAll(){ renderSummary(); renderCats(); renderHistory(); renderCatPage(); }
+
+// ── SUMMARY ──────────────────────────────────────────
+function renderSummary(){
+  const m = filtByMon();
+  const inc = m.filter(t=>t.type==='income').reduce((a,t)=>a+Number(t.amount),0);
+  const exp = m.filter(t=>t.type==='expense').reduce((a,t)=>a+Number(t.amount),0);
+  const bal = inc - exp;
+  const b = document.getElementById('balAmt');
+  b.textContent = fmt(bal);
+  b.className = 'bal-amt '+(bal>0?'pos':bal<0?'neg':'zer');
+  document.getElementById('totInc').textContent = fmtS(inc);
+  document.getElementById('totExp').textContent = fmtS(exp);
+  renderPie(m);
+}
+
+function renderPie(m){
+  const wrap = document.getElementById('chartWrap');
+  const exps = m.filter(t=>t.type==='expense');
+  if(!exps.length){ wrap.innerHTML='<div class="no-data">ยังไม่มีข้อมูลรายจ่ายในเดือนนี้</div>'; return; }
+  const tot={};
+  exps.forEach(t=>{ tot[t.cat]=(tot[t.cat]||0)+Number(t.amount); });
+  const total=Object.values(tot).reduce((a,b)=>a+b,0);
+  const sorted=Object.entries(tot).sort((a,b)=>b[1]-a[1]);
+  const sz=124;
+  wrap.innerHTML=`<div class="chart-wrap"><canvas id="pie" width="${sz}" height="${sz}"></canvas><div class="chart-legend" id="pieLeg"></div></div>`;
+  const ctx=document.getElementById('pie').getContext('2d');
+  const cx=sz/2,cy=sz/2,r=sz/2-3;
+  let sa=-Math.PI/2;
+  sorted.forEach(([id,val],i)=>{
+    const sl=(val/total)*2*Math.PI;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,sa,sa+sl); ctx.closePath();
+    ctx.fillStyle=PIE_COLORS[i%PIE_COLORS.length]; ctx.fill();
+    ctx.strokeStyle='#0a0a12'; ctx.lineWidth=2; ctx.stroke();
+    sa+=sl;
+  });
+  ctx.beginPath(); ctx.arc(cx,cy,r*.46,0,2*Math.PI); ctx.fillStyle='#111120'; ctx.fill();
+  const leg=document.getElementById('pieLeg');
+  leg.innerHTML=sorted.map(([id,val],i)=>{
+    const c=getCat(id); const pct=((val/total)*100).toFixed(0);
+    return `<div class="leg-item"><div class="leg-dot" style="background:${PIE_COLORS[i%PIE_COLORS.length]}"></div><span>${c.icon} ${esc(c.label)}</span><span class="leg-pct">${pct}%</span></div>`;
+  }).join('');
+}
+
+// ── FORM ─────────────────────────────────────────────
+function setType(t){
+  curType=t; selCat='';
+  document.getElementById('btnInc').className='tbtn inc'+(t==='income'?' active':'');
+  document.getElementById('btnExp').className='tbtn exp'+(t==='expense'?' active':'');
+  renderCats();
+}
+
+function renderCats(){
+  const grid=document.getElementById('catsGrid');
+  const list=cats.filter(c=>c.type===curType);
+  if(!list.length){ grid.innerHTML='<div class="no-data" style="grid-column:1/-1">ไม่มีหมวดหมู่<br>เพิ่มได้ที่แท็บ 🏷️</div>'; return; }
+  grid.innerHTML=list.map(c=>`<button class="cat-btn${selCat===c.id?' sel':''}" onclick="selCatFn('${c.id}')"><span class="ci">${c.icon}</span>${esc(c.label)}</button>`).join('');
+}
+
+function selCatFn(id){ selCat=id; renderCats(); }
+
+async function addTx(){
+  const amt=parseFloat(document.getElementById('inpAmt').value);
+  const desc=document.getElementById('inpDesc').value.trim();
+  const date=document.getElementById('inpDate').value;
+  if(!amt||amt<=0){ showToast('⚠️ กรุณาใส่จำนวนเงิน'); return; }
+  if(!desc){ showToast('⚠️ กรุณาใส่รายละเอียด'); return; }
+  if(!selCat){ showToast('⚠️ กรุณาเลือกหมวดหมู่'); return; }
+  if(!date){ showToast('⚠️ กรุณาเลือกวันที่'); return; }
+  const btn=document.getElementById('submitBtn');
+  btn.disabled=true; btn.textContent='⟳ กำลังบันทึก...';
+  const tx={ id:Date.now(), type:curType, amount:amt, desc, cat:selCat, date };
+  const r=await api('addTransaction',tx);
+  btn.disabled=false; btn.textContent='✨ บันทึกรายการ';
+  if(r.error){ showToast('❌ บันทึกไม่ได้: '+r.error); return; }
+  txs.unshift(tx);
+  document.getElementById('inpAmt').value='';
+  document.getElementById('inpDesc').value='';
+  selCat=''; renderCats();
+  setSyncBadge('ok','✓ ซิงค์แล้ว');
+  showToast(curType==='income'?'✅ บันทึกรายรับแล้ว!':'✅ บันทึกรายจ่ายแล้ว!');
+}
+
+// ── HISTORY ──────────────────────────────────────────
+function renderHistory(){
+  const chips=['all','income','expense'];
+  const lbl={all:'ทั้งหมด',income:'📈 รายรับ',expense:'📉 รายจ่าย'};
+  document.getElementById('filterRow').innerHTML=chips.map(f=>`<button class="fchip${histFilter===f?' active':''}" onclick="setFilter('${f}')">${lbl[f]}</button>`).join('');
+  let list=filtByMon();
+  if(histFilter!=='all') list=list.filter(t=>t.type===histFilter);
+  list.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const el=document.getElementById('txList');
+  if(!list.length){ el.innerHTML='<div class="empty"><span class="ei">📭</span><p>ยังไม่มีรายการในเดือนนี้</p></div>'; return; }
+  el.innerHTML=list.map(t=>{
+    const c=getCat(t.cat);
+    const sign=t.type==='income'?'+':'-';
+    const dObj=new Date(t.date);
+    const ds=`${dObj.getDate()} ${TH_MON[dObj.getMonth()]} ${dObj.getFullYear()+543}`;
+    return `<div class="tx ${t.type}">
+      <div class="tx-ico">${c.icon}</div>
+      <div class="tx-info">
+        <div class="tx-desc">${esc(t.desc)}</div>
+        <div class="tx-meta"><span class="tx-badge">${esc(c.label)}</span><span>${ds}</span></div>
+      </div>
+      <div class="tx-amt">${sign}${fmt(t.amount)}</div>
+      <button class="tx-del" onclick="delTx(${t.id})">🗑</button>
+    </div>`;
+  }).join('');
+}
+
+function setFilter(f){ histFilter=f; renderHistory(); }
+
+async function delTx(id){
+  if(!confirm('ลบรายการนี้?')) return;
+  setSyncBadge('loading','⟳ กำลังลบ');
+  const r=await apiGet('deleteTransaction','&id='+id);
+  if(r.error){ showToast('❌ ลบไม่ได้'); setSyncBadge('err','✗ ผิดพลาด'); return; }
+  txs=txs.filter(t=>t.id!=id);
+  setSyncBadge('ok','✓ ซิงค์แล้ว');
+  renderHistory(); renderSummary();
+  showToast('🗑️ ลบรายการแล้ว');
+}
+
+// ── CATEGORIES PAGE ───────────────────────────────────
+function renderCatPage(){
+  const incList=document.getElementById('incCatList');
+  const expList=document.getElementById('expCatList');
+  const incCats=cats.filter(c=>c.type==='income');
+  const expCats=cats.filter(c=>c.type==='expense');
+  incList.innerHTML=incCats.length?incCats.map(catItem).join(''):'<div class="no-data">ยังไม่มีหมวดหมู่รายรับ</div>';
+  expList.innerHTML=expCats.length?expCats.map(catItem).join(''):'<div class="no-data">ยังไม่มีหมวดหมู่รายจ่าย</div>';
+}
+
+function catItem(c){
+  return `<div class="cat-item">
+    <span class="cat-item-ico">${c.icon}</span>
+    <span class="cat-item-name">${esc(c.label)}</span>
+    <button class="cat-del" onclick="delCat('${c.id}')">🗑</button>
+  </div>`;
+}
+
+function setNewCatType(t){
+  newCatType=t;
+  document.getElementById('newCatInc').className='act-btn inc'+(t==='income'?' sel':'');
+  document.getElementById('newCatExp').className='act-btn exp'+(t==='expense'?' sel':'');
+}
+
+async function addCat(){
+  const ico=selIco||'🏷️';
+  const name=document.getElementById('newCatName').value.trim();
+  if(!name){ showToast('⚠️ กรุณาใส่ชื่อหมวดหมู่'); return; }
+  const btn=document.getElementById('addCatBtn');
+  btn.disabled=true; btn.textContent='⟳ กำลังเพิ่ม...';
+  const r=await api('addCategory',{type:newCatType, icon:ico, label:name});
+  btn.disabled=false; btn.textContent='+ เพิ่มหมวดหมู่';
+  if(r.error){ showToast('❌ เพิ่มไม่ได้: '+r.error); return; }
+  cats.push({id:r.id, type:newCatType, icon:ico, label:name});
+  selIco='🏷️'; document.getElementById('selIcoBtn').textContent='🏷️'; document.getElementById('newCatIcoText').value='';
+  document.getElementById('newCatName').value='';
+  renderCatPage(); renderCats();
+  showToast('✅ เพิ่มหมวดหมู่แล้ว!');
+}
+
+async function delCat(id){
+  if(!confirm('ลบหมวดหมู่นี้?')) return;
+  const r=await apiGet('deleteCategory','&id='+encodeURIComponent(id));
+  if(r.error){ showToast('❌ ลบไม่ได้'); return; }
+  cats=cats.filter(c=>c.id!==id);
+  renderCatPage(); renderCats();
+  showToast('🗑️ ลบหมวดหมู่แล้ว');
+}
+
+const EMOJIS = ['🍜','🍱','🍔','🍕','🥗','☕','🧃','🍰','🛍️','👕','👗','💄','💊','🏥','🚌','🚗','✈️','🏠','🧾','💡','📱','💻','🎮','🎬','🎵','📚','✏️','🏫','💼','💰','💎','🏆','🎁','❤️','👨‍👩‍👧','🐶','🌱','⚽','🏋️','🧘','🛒','🔧','🏦','📦','🎉','🌟','💸','🤑','💳'];
+let selIco = '🏷️';
+
+function initEmojiPicker(){
+  const p = document.getElementById('emojiPicker');
+  p.innerHTML = EMOJIS.map(e => `<button class="epick-btn" onclick="pickEmoji('${e}')">${e}</button>`).join('');
+}
+
+function onIcoType(val){
+  if(val.trim()){
+    selIco = val.trim();
+    document.getElementById('selIcoBtn').textContent = selIco;
+    document.getElementById('emojiPicker').classList.remove('open');
+  }
+}
+
+function togglePicker(){
+  const p = document.getElementById('emojiPicker');
+  p.classList.toggle('open');
+}
+
+function pickEmoji(e){
+  selIco = e;
+  document.getElementById('selIcoBtn').textContent = e;
+  document.getElementById('newCatIcoText').value = '';
+  document.getElementById('emojiPicker').classList.remove('open');
+}
+
+init();
+</script>
+</body>
+</html>
